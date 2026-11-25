@@ -1,0 +1,181 @@
+# Point-in-Time (PIT) Publication Lag & Stationarity Transform Configuration
+# Sources:
+#   - Vietnam Macro: General Statistics Office (GSO), State Bank of Vietnam (SBV),
+#     Vietnam Customs, S&P Global Vietnam PMI, and https://dulieukinhte.com/
+#   - Global Macro: ISM, Federal Reserve (FRED), ICE/Market Closes, EIA, CBOE
+#
+# Rules:
+#   - `available_date` is computed strictly from `period_end + lag_days`
+#     using either `calendar` days or `business` days (Mon-Fri).
+#   - Global daily market series use `lag_days: 1, lag_unit: business` to prevent
+#     timezone look-ahead relative to HOSE close (14:45 ICT).
+#   - `transform` must be one of: yoy, mom, diff, log_diff, level.
+
+series:
+  # ============================================================================
+  # VIETNAM MACRO (12 SERIES)
+  # ============================================================================
+  vn_cpi:
+    region: "VN"
+    frequency: "monthly"
+    lag_days: 6
+    lag_unit: "calendar"
+    transform: "yoy"
+    source: "GSO / dulieukinhte.com"
+    description: "Vietnam Headline Consumer Price Index (index level -> YoY)"
+
+  vn_core_cpi:
+    region: "VN"
+    frequency: "monthly"
+    lag_days: 6
+    lag_unit: "calendar"
+    transform: "yoy"
+    source: "GSO / dulieukinhte.com"
+    description: "Vietnam Core Consumer Price Index (index level -> YoY)"
+
+  vn_iip:
+    region: "VN"
+    frequency: "monthly"
+    lag_days: 6
+    lag_unit: "calendar"
+    transform: "yoy"
+    source: "GSO / dulieukinhte.com"
+    description: "Vietnam Index of Industrial Production (index level -> YoY)"
+
+  vn_pmi:
+    region: "VN"
+    frequency: "monthly"
+    lag_days: 1
+    lag_unit: "business"
+    transform: "level"
+    source: "S&P Global"
+    description: "Vietnam Manufacturing PMI (diffusion index, 50 = neutral)"
+
+  vn_retail_sales:
+    region: "VN"
+    frequency: "monthly"
+    lag_days: 6
+    lag_unit: "calendar"
+    transform: "yoy"
+    source: "GSO / dulieukinhte.com"
+    description: "Vietnam Total Retail Sales of Goods & Services (level -> YoY)"
+
+  vn_trade_balance:
+    region: "VN"
+    frequency: "monthly"
+    lag_days: 15
+    lag_unit: "calendar"
+    transform: "diff"
+    source: "Vietnam Customs / GSO"
+    description: "Vietnam Monthly Trade Balance (Exports minus Imports, USD bn)"
+
+  vn_credit_growth:
+    region: "VN"
+    frequency: "monthly"
+    lag_days: 25
+    lag_unit: "calendar"
+    transform: "diff"
+    source: "SBV / dulieukinhte.com"
+    description: "Vietnam System-Wide Credit Growth (% YoY or YTD annualized -> MoM diff)"
+
+  vn_m2:
+    region: "VN"
+    frequency: "monthly"
+    lag_days: 45
+    lag_unit: "calendar"
+    transform: "mom"
+    source: "SBV / dulieukinhte.com"
+    description: "Vietnam Broad Money Supply M2 (VND trn -> MoM % change)"
+
+  vn_interbank_rate:
+    region: "VN"
+    frequency: "daily"
+    lag_days: 1
+    lag_unit: "business"
+    transform: "diff"
+    source: "SBV"
+    description: "Vietnam Overnight / 1W Interbank VND Rate (%, T+1 availability)"
+
+  vn_policy_rate:
+    region: "VN"
+    frequency: "daily"
+    lag_days: 0
+    lag_unit: "business"
+    transform: "diff"
+    source: "SBV"
+    description: "SBV Refinancing Policy Rate (%, effective on announcement date)"
+
+  vn_usd_vnd:
+    region: "VN"
+    frequency: "daily"
+    lag_days: 0
+    lag_unit: "business"
+    transform: "log_diff"
+    source: "SBV / Market Close"
+    description: "USD/VND Spot Exchange Rate (available by HOSE close)"
+
+  vn_gdp:
+    region: "VN"
+    frequency: "quarterly"
+    lag_days: 15
+    lag_unit: "calendar"
+    transform: "yoy"
+    source: "GSO / dulieukinhte.com"
+    description: "Vietnam Quarterly Real GDP Index (level -> YoY)"
+
+  # ============================================================================
+  # GLOBAL MACRO (6 SERIES)
+  # ============================================================================
+  us_ism_pmi:
+    region: "GLOBAL"
+    frequency: "monthly"
+    lag_days: 1
+    lag_unit: "business"
+    transform: "level"
+    source: "ISM / FRED"
+    description: "US ISM Manufacturing PMI (released first business day of next month)"
+
+  us_fed_funds:
+    region: "GLOBAL"
+    frequency: "daily"
+    lag_days: 1
+    lag_unit: "business"
+    transform: "diff"
+    source: "Federal Reserve / FRED"
+    description: "US Effective Federal Funds Rate (%, T+1 business day for ICT timezone)"
+
+  us_dxy:
+    region: "GLOBAL"
+    frequency: "daily"
+    lag_days: 1
+    lag_unit: "business"
+    transform: "log_diff"
+    source: "ICE / Market Close"
+    description: "US Dollar Index DXY (T+1 business day for ICT timezone)"
+
+  us_10y_yield:
+    region: "GLOBAL"
+    frequency: "daily"
+    lag_days: 1
+    lag_unit: "business"
+    transform: "diff"
+    source: "US Treasury / FRED"
+    description: "US 10-Year Treasury Constant Maturity Yield (%, T+1 business day)"
+
+  brent_oil:
+    region: "GLOBAL"
+    frequency: "daily"
+    lag_days: 1
+    lag_unit: "business"
+    transform: "log_diff"
+    source: "ICE / EIA"
+    description: "Brent Crude Oil Spot/Front-Month Price (USD/bbl, T+1 business day)"
+
+  vix:
+    region: "GLOBAL"
+    frequency: "daily"
+    lag_days: 1
+    lag_unit: "business"
+    transform: "level"
+    source: "CBOE"
+    description: "CBOE Volatility Index VIX (T+1 business day for ICT timezone)"
