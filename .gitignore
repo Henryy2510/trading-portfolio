@@ -1,0 +1,6 @@
+data/
+.pytest_cache/
+.python313/
+__pycache__/*
+__pycache__*
+cpython*
